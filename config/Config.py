@@ -321,8 +321,7 @@ class Config(object):
 						self.sampling()
 						res += self.train_step(self.batch_h, self.batch_t, self.batch_r, self.batch_y)
 					if self.log_on:
-						print(times)
-						print(res)
+						print('Epoch: {}, loss: {}'.format(times, res))
 					if self.exportName != None and (self.export_steps!=0 and times % self.export_steps == 0):
 						self.save_tensorflow()
 				if self.exportName != None:
