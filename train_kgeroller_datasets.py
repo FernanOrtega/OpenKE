@@ -5,8 +5,7 @@ from time import time
 import json
 
 
-def train_and_get_embeddings(root_path: str, dataset: str, site: str,
-                             params: dict, model: models.Model) -> []:
+def train_and_get_embeddings(root_path: str, dataset: str, site: str, params: dict, model: models.Model) -> []:
     # Input training files from benchmarks/FB15K/ folder.
     con = config.Config()
     # True: Input test files from the same folder.
@@ -39,8 +38,7 @@ def train_and_get_embeddings(root_path: str, dataset: str, site: str,
     return con.get_parameters()
 
 
-def split_embeddings(embedding: {}, target_path: str, idx2entity: {},
-                     idx2clazz: {}) -> None:
+def split_embeddings(embedding: {}, target_path: str, idx2entity: {}, idx2clazz: {}) -> None:
     a_entity_embeddings = embedding.get('ent_embeddings')
     os.makedirs(target_path, exist_ok=True)
     training_csv_path = os.path.join(target_path, 'training.csv')
@@ -49,30 +47,23 @@ def split_embeddings(embedding: {}, target_path: str, idx2entity: {},
     with open(training_csv_path, 'w') as training_embeddings:
         with open(testing_csv_path, 'w') as testing_embeddings:
             for idx, entity_embeddings in enumerate(a_entity_embeddings):
-                entity_value = idx2entity.get(str(idx))
-                entity = [entity_value.get('entity')]
-                clazz = [idx2clazz.get(str(idx))]
-                line = '    '.join(entity + [str(x) for x in entity_embeddings]
-                                   + clazz) + '\n'
-                if entity_value.get('split') == 'training':
+                entity = idx2entity.get(str(idx))
+                clazz_vector = idx2clazz.get(str(idx))
+                clazz = clazz_vector[1]
+                is_training = clazz_vector[0]
+                line = '    '.join([entity] + [clazz] + [str(x) for x in entity_embeddings]) + '\n'
+                if is_training == 'true':
                     training_embeddings.write(line)
-                elif entity_value.get('split') == 'testing':
-                    testing_embeddings.write(line)
                 else:
-                    raise ValueError('Not possible value!')
+                    testing_embeddings.write(line)
 
 
 def get_idx2entity(domain_path: str, site: str) -> {}:
     result = {}
-    training_path = os.path.join(domain_path, site, 'training', 'entity2id.txt')
-    for line in [line.rstrip('\n') for line in open(training_path)][1:]:
+    file_path = os.path.join(domain_path, site, 'entity2id.txt')
+    for line in [line.rstrip('\n') for line in open(file_path)][1:]:
         values = line.split()
-        result[values[1]] = {'split': 'training', 'entity': values[0]}
-
-    testing_path = os.path.join(domain_path, site, 'testing', 'entity2id.txt')
-    for line in [line.rstrip('\n') for line in open(testing_path)][1:]:
-        values = line.split()
-        result[values[1]] = {'split': 'testing', 'entity': values[0]}
+        result[values[1]] = values[0]
 
     return result
 
@@ -82,17 +73,17 @@ def get_idx2clazz(domain_path: str, site: str) -> {}:
     clazz_path = os.path.join(domain_path, site, 'clazzes.txt')
     for line in [line.rstrip('\n') for line in open(clazz_path)][1:]:
         values = line.split()
-        result[values[0]] = values[1]
+        result[values[0]] = values[1:]
 
     return result
 
 
 os.environ['CUDA_VISIBLE_DEVICES'] = '7'
-root_path = 'KGERoller_lite'
+root_path = 'KGERoller_test'
 embeddings_path = './KGERollerEmbeddings'
 params = {
     'work_threads': 8,
-    'train_times': 20,
+    'train_times': 5,
     'nbatches': 100,
     'alpha': 0.001,
     'margin': 1.0,
@@ -128,7 +119,7 @@ for model in models_list:
             t_end = time()
             t_total = t_end - t_init
             print('Training time: {}'.format(t_total))
-            split_embeddings(embeddings, os.path.join(embeddings_path, domain,
+            split_embeddings(embeddings, os.path.join(embeddings_path, model.__name__, domain,
                              site), get_idx2entity(domain_path, site),
                              get_idx2clazz(domain_path, site))
             times[model.__name__][domain][site] = t_total
