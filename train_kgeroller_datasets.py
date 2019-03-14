@@ -39,7 +39,8 @@ def train_and_get_embeddings(root_path: str, dataset: str, site: str,
     return con.get_parameters()
 
 
-def split_embeddings(embedding: {}, target_path: str, idx2entity: {}) -> None:
+def split_embeddings(embedding: {}, target_path: str, idx2entity: {},
+                     idx2clazz: {}) -> None:
     a_entity_embeddings = embedding.get('ent_embeddings')
     os.makedirs(target_path, exist_ok=True)
     training_csv_path = os.path.join(target_path, 'training.csv')
@@ -50,7 +51,9 @@ def split_embeddings(embedding: {}, target_path: str, idx2entity: {}) -> None:
             for idx, entity_embeddings in enumerate(a_entity_embeddings):
                 entity_value = idx2entity.get(str(idx))
                 entity = [entity_value.get('entity')]
-                line = '    '.join(entity + [str(x) for x in entity_embeddings]) + '\n'
+                clazz = [idx2clazz.get(str(idx))]
+                line = '    '.join(entity + [str(x) for x in entity_embeddings]
+                                   + clazz) + '\n'
                 if entity_value.get('split') == 'training':
                     training_embeddings.write(line)
                 elif entity_value.get('split') == 'testing':
@@ -74,12 +77,22 @@ def get_idx2entity(domain_path: str, site: str) -> {}:
     return result
 
 
+def get_idx2clazz(domain_path: str, site: str) -> {}:
+    result = {}
+    clazz_path = os.path.join(domain_path, site, 'clazzes.txt')
+    for line in [line.rstrip('\n') for line in open(clazz_path)][1:]:
+        values = line.split()
+        result[values[0]] = values[1]
+
+    return result
+
+
 os.environ['CUDA_VISIBLE_DEVICES'] = '7'
-root_path = 'KGERoller'
+root_path = 'KGERoller_lite'
 embeddings_path = './KGERollerEmbeddings'
 params = {
     'work_threads': 8,
-    'train_times': 500,
+    'train_times': 20,
     'nbatches': 100,
     'alpha': 0.001,
     'margin': 1.0,
@@ -90,11 +103,11 @@ params = {
     'opt_method': 'SGD',
     'results_base': './KGERollerModel'
 }
-""" models_list = [models.TransE] """
-models_list = [
+models_list = [models.TransE]
+""" models_list = [
     models.Analogy, models.ComplEx, models.DistMult, models.HolE,
     models.RESCAL, models.TransD, models.TransE, models.TransH, models.TransR
-    ]
+    ] """
 
 if os._exists(embeddings_path):
     os.removedirs(embeddings_path)
@@ -103,9 +116,9 @@ if os._exists(params.get('results_base')):
 
 times = {}
 for model in models_list:
-    times[model] = {}
+    times[model.__name__] = {}
     for domain in os.listdir(root_path):
-        times[model][domain] = {}
+        times[model.__name__][domain] = {}
         domain_path = os.path.join(root_path, domain)
         for site in os.listdir(domain_path):
             print('Training dataset {} for site {}.'.format(domain, site))
@@ -116,9 +129,10 @@ for model in models_list:
             t_total = t_end - t_init
             print('Training time: {}'.format(t_total))
             split_embeddings(embeddings, os.path.join(embeddings_path, domain,
-                             site), get_idx2entity(domain_path, site))
-            times[model][domain][site] = t_total
+                             site), get_idx2entity(domain_path, site),
+                             get_idx2clazz(domain_path, site))
+            times[model.__name__][domain][site] = t_total
 
-json = json.dumps(dict)
+json = json.dumps(times)
 with open("times.json", "w") as f:
     f.write(json)
