@@ -1,10 +1,8 @@
 import config
 import models
-import tensorflow as tf
-import numpy as np
 import os
-import shutil
 from time import time
+import json
 
 
 def train_and_get_embeddings(root_path: str, dataset: str, site: str,
@@ -77,11 +75,11 @@ def get_idx2entity(domain_path: str, site: str) -> {}:
 
 
 os.environ['CUDA_VISIBLE_DEVICES'] = '7'
-root_path = 'KGERoller_lite'
+root_path = 'KGERoller'
 embeddings_path = './KGERollerEmbeddings'
 params = {
     'work_threads': 8,
-    'train_times': 20,
+    'train_times': 500,
     'nbatches': 100,
     'alpha': 0.001,
     'margin': 1.0,
@@ -92,19 +90,22 @@ params = {
     'opt_method': 'SGD',
     'results_base': './KGERollerModel'
 }
-models_list = [models.TransE]
-""" models_list = [
+""" models_list = [models.TransE] """
+models_list = [
     models.Analogy, models.ComplEx, models.DistMult, models.HolE,
     models.RESCAL, models.TransD, models.TransE, models.TransH, models.TransR
-    ] """
+    ]
 
 if os._exists(embeddings_path):
     os.removedirs(embeddings_path)
 if os._exists(params.get('results_base')):
     os.removedirs(params.get('results_base'))
 
+times = {}
 for model in models_list:
+    times[model] = {}
     for domain in os.listdir(root_path):
+        times[model][domain] = {}
         domain_path = os.path.join(root_path, domain)
         for site in os.listdir(domain_path):
             print('Training dataset {} for site {}.'.format(domain, site))
@@ -112,6 +113,12 @@ for model in models_list:
             embeddings = train_and_get_embeddings(root_path, domain, site,
                                                   params, model)
             t_end = time()
-            print('Training time: {}'.format(t_end - t_init))
+            t_total = t_end - t_init
+            print('Training time: {}'.format(t_total))
             split_embeddings(embeddings, os.path.join(embeddings_path, domain,
                              site), get_idx2entity(domain_path, site))
+            times[model][domain][site] = t_total
+
+json = json.dumps(dict)
+with open("times.json", "w") as f:
+    f.write(json)
