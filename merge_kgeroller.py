@@ -37,12 +37,14 @@ def fix_dataset(dataset_path: str) -> None:
 
 
 def main() -> None:
-    root_path = 'KGERoller_lite'
-    for domain in os.listdir(root_path):
-            domain_path = os.path.join(root_path, domain)
-            for site in os.listdir(domain_path):
-                dataset_path = os.path.join(domain_path, site)
-                fix_dataset(dataset_path)
+    root_path = 'KGERoller'
+    for domain in os.listdir(root_path):        
+        print("Merging for domain {}".format(domain))
+        domain_path = os.path.join(root_path, domain)
+        for site in os.listdir(domain_path):
+            print("Merging for site {}".format(site))
+            dataset_path = os.path.join(domain_path, site)
+            fix_dataset(dataset_path)
 
 
 if __name__ == "__main__":
