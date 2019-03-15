@@ -54,8 +54,10 @@ def split_embeddings(embedding: {}, target_path: str, idx2entity: {}, idx2clazz:
                 line = '    '.join([entity] + [clazz] + [str(x) for x in entity_embeddings]) + '\n'
                 if is_training == 'true':
                     training_embeddings.write(line)
-                else:
+                elif is_training == 'false':
                     testing_embeddings.write(line)
+                else: # For null cases, we ignore them.
+                    pass
 
 
 def get_idx2entity(domain_path: str, site: str) -> {}:
