@@ -46,12 +46,16 @@ def split_embeddings(embedding: {}, target_path: str, idx2entity: {}, idx2clazz:
 
     with open(training_csv_path, 'w') as training_embeddings:
         with open(testing_csv_path, 'w') as testing_embeddings:
+            header = ','.join(['Node','Clazz'] + ['f'+str(position).zfill(3) for position in range(params.get('dimension'))])        
+            training_embeddings.write(header)            
+            testing_embeddings.write(header)
+
             for idx, entity_embeddings in enumerate(a_entity_embeddings):
                 entity = idx2entity.get(str(idx))
                 clazz_vector = idx2clazz.get(str(idx))
                 clazz = clazz_vector[1]
                 is_training = clazz_vector[0]
-                line = '    '.join([entity] + [clazz] + [str(x) for x in entity_embeddings]) + '\n'
+                line = ','.join([entity] + [clazz] + [str(x) for x in entity_embeddings]) + '\n'
                 if is_training == 'true':
                     training_embeddings.write(line)
                 elif is_training == 'false':
@@ -80,23 +84,23 @@ def get_idx2clazz(domain_path: str, site: str) -> {}:
     return result
 
 
-os.environ['CUDA_VISIBLE_DEVICES'] = '7'
+os.environ['CUDA_VISIBLE_DEVICES'] = '0'
 root_path = 'KGERoller_test'
 embeddings_path = './KGERollerEmbeddings'
 params = {
     'work_threads': 8,
-    'train_times': 5,
+    'train_times': 1000,
     'nbatches': 100,
     'alpha': 0.001,
     'margin': 1.0,
     'bern': 0,
-    'dimension': 2,
+    'dimension': 100,
     'ent_neg_rate': 1,
     'rel_neg_rate': 0,
     'opt_method': 'SGD',
     'results_base': './KGERollerModel'
 }
-models_list = [models.TransE]
+models_list = [models.HolE, models.ComplEx]
 """ models_list = [
     models.Analogy, models.ComplEx, models.DistMult, models.HolE,
     models.RESCAL, models.TransD, models.TransE, models.TransH, models.TransR
