@@ -85,11 +85,11 @@ def get_idx2clazz(domain_path: str, site: str) -> {}:
 
 
 os.environ['CUDA_VISIBLE_DEVICES'] = '0'
-root_path = 'KGERoller_test'
-embeddings_path = './KGERollerEmbeddings'
+root_path = 'KGEAquilaDatasets'
+embeddings_path = './KGEEmbeddings'
 params = {
     'work_threads': 8,
-    'train_times': 1000,
+    'train_times': 600,
     'nbatches': 100,
     'alpha': 0.001,
     'margin': 1.0,
@@ -98,9 +98,9 @@ params = {
     'ent_neg_rate': 1,
     'rel_neg_rate': 0,
     'opt_method': 'SGD',
-    'results_base': './KGERollerModel'
+    'results_base': './KGEModel'
 }
-models_list = [models.HolE, models.ComplEx]
+models_list = [models.TransD]
 """ models_list = [
     models.Analogy, models.ComplEx, models.DistMult, models.HolE,
     models.RESCAL, models.TransD, models.TransE, models.TransH, models.TransR
