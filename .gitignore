@@ -142,6 +142,10 @@ venv.bak/
 
 # Datasets
 KGE*
+KGM
 
 # bash files
 train_kgeroller_datasets.sh
+
+# Other files
+times.json

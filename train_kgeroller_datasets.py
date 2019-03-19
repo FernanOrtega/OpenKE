@@ -39,14 +39,17 @@ def train_and_get_embeddings(root_path: str, dataset: str, site: str, params: di
 
 
 def split_embeddings(embedding: {}, target_path: str, idx2entity: {}, idx2clazz: {}) -> None:
-    a_entity_embeddings = embedding.get('ent_embeddings')
+    a_entity_embeddings = embedding.get('ent_embeddings') if 'ent_embeddings' in embedding \
+        else embedding.get('ent_re_embeddings')
+#       else embedding.get('ent_im_embeddings')
     os.makedirs(target_path, exist_ok=True)
     training_csv_path = os.path.join(target_path, 'training.csv')
     testing_csv_path = os.path.join(target_path, 'testing.csv')
 
     with open(training_csv_path, 'w') as training_embeddings:
         with open(testing_csv_path, 'w') as testing_embeddings:
-            header = ','.join(['node','clazz'] + ['f'+str(position).zfill(3) for position in range(params.get('dimension'))]) + '\n'
+            header = ','.join(['node','clazz'] + ['f'+str(position).zfill(3)
+                                                  for position in range(params.get('dimension'))]) + '\n'
             training_embeddings.write(header)            
             testing_embeddings.write(header)
 
@@ -100,7 +103,7 @@ params = {
     'opt_method': 'SGD',
     'results_base': './KGEModel'
 }
-models_list = [models.TransD]
+models_list = [models.ComplEx]
 """ models_list = [
     models.Analogy, models.ComplEx, models.DistMult, models.HolE,
     models.RESCAL, models.TransD, models.TransE, models.TransH, models.TransR
