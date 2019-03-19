@@ -46,7 +46,7 @@ def split_embeddings(embedding: {}, target_path: str, idx2entity: {}, idx2clazz:
 
     with open(training_csv_path, 'w') as training_embeddings:
         with open(testing_csv_path, 'w') as testing_embeddings:
-            header = ','.join(['Node','Clazz'] + ['f'+str(position).zfill(3) for position in range(params.get('dimension'))])        
+            header = ','.join(['node','clazz'] + ['f'+str(position).zfill(3) for position in range(params.get('dimension'))]) + '\n'
             training_embeddings.write(header)            
             testing_embeddings.write(header)
 
